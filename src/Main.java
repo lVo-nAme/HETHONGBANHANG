@@ -20,10 +20,17 @@ public class Main {
         AdminMenu adminMenu = new AdminMenu(productService, orderService, authService);
 
         while (true) {
-            System.out.println("\n================ HE THONG BAN GIAY DEP ================");
-            System.out.println("1. Dang nhap");
-            System.out.println("2. Dang ky tai khoan Khach hang");
-            System.out.println("0. Thoat");
+            System.out.println("");
+            System.out.println("");
+            System.out.println("+-------------------------------------------+");
+            System.out.println("| HE THONG BAN GIAY DEP                     |");
+            System.out.println("+-------------------------------------------+");
+            System.out.println("| 1. Dang nhap                              |");
+            System.out.println("+-------------------------------------------+");
+            // System.out.println("| 2. Dang ky tai khoan Khach hang           |");
+            // System.out.println("+-------------------------------------------+");
+            System.out.println("| 0. Thoat                                  |");
+            System.out.println("+-------------------------------------------+");
 
             String choice = ConsoleHelper.readNonEmptyString("Chon: ");
             switch (choice) {

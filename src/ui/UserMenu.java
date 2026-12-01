@@ -20,13 +20,20 @@ public class UserMenu {
 
     public void show(User customer) {
         while (true) {
-            System.out.println("\n=== MENU NGUOI MUA HANG (" + customer.getFullName() + ") ===");
-            System.out.println("1. Xem thong tin hang hoa & so luong ton kho");
-            System.out.println("2. Tim kiem du lieu hang hoa");
-            System.out.println("3. Loc san pham theo ten & khoang gia ban");
-            System.out.println("4. Dat mua hang");
-            System.out.println("5. Xem lich su don hang cua toi");
-            System.out.println("0. Dang xuat");
+            System.out.println("\n");
+            System.out.println("+===================================================================+");
+            System.out.printf("|                MENU NGUOI MUA HANG %-20s           |\n", customer.getFullName());
+            System.out.println("+===================================================================+");
+            System.out.println("|  [ 1] Xem thong tin hang hoa & so luong ton kho                   |");
+            System.out.println("|  [ 2] Tim kiem du lieu hang hoa                                   |");
+            System.out.println("|  [ 3] Loc san pham theo ten & khoang gia ban                      |");
+            System.out.println("|  ---------------------------------------------------------------  |");
+            System.out.println("|  [ 4] Dat mua hang                                                |");
+            System.out.println("|  [ 5] Xem lich su don hang cua toi                                |");
+            System.out.println("|  ---------------------------------------------------------------  |");
+            System.out.println("|  [ 0] Dang xuat                                                   |");
+            System.out.println("+===================================================================+");
+            System.out.print("Chon chuc nang: ");
 
             String choice = ConsoleHelper.readNonEmptyString("Chon chuc nang: ");
             switch (choice) {
@@ -72,12 +79,17 @@ public class UserMenu {
     }
 
     private void printProducts(List<Product> list) {
-        System.out.println("\n--- DANH SACH GIAY DEP ---");
+        System.out.println("\n");
+        System.out.println("+------------------------------------------------------------------------------------------+");
+        System.out.println("|                                    DANH SACH GIAY DEP                                    |");
+        System.out.println("+------------------------------------------------------------------------------------------+");
         if (list.isEmpty()) {
-            System.out.println("Khong co san pham phu hop.");
+            System.out.println("| Khong co san pham phu hop.                                                               |");
+            System.out.println("+------------------------------------------------------------------------------------------+");
             return;
         }
         list.forEach(System.out::println);
+        System.out.println("+------------------------------------------------------------------------------------------+");
     }
 
     private void handleCreateOrder(User customer) {

@@ -11,17 +11,23 @@ public class AuthMenu {
     }
 
     public User showLoginScreen() {
-        System.out.println("\n--- DANG NHAP HE THONG ---");
-        System.out.println("(Goi y: Admin = admin/123456 | Staff = staff1/123456 | Khach = khach1/123456)");
+        System.out.println("");
+        System.out.println("");
+        System.out.println("--------------------------------------------------------------");
+        System.out.println("                     DANG NHAP HE THONG                       ");
+        System.out.println("--------------------------------------------------------------");
         String username = ConsoleHelper.readNonEmptyString("Ten dang nhap: ");
         String password = ConsoleHelper.readNonEmptyString("Mat khau: ");
+        System.out.println("--------------------------------------------------------------");
 
         User user = authService.login(username, password);
         if (user == null) {
             System.out.println("Sai ten dang nhap, mat khau hoac tai khoan bi khoa!");
+            System.out.println("--------------------------------------------------------------");
             return null;
         }
         System.out.println("Dang nhap thanh cong! Xin chao " + user.getFullName() + " [" + user.getRole() + "]");
+        System.out.println("--------------------------------------------------------------");
         return user;
     }
 

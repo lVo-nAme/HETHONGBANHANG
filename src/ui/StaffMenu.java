@@ -19,25 +19,35 @@ public class StaffMenu {
 
     public void show(User staff) {
         while (true) {
-            System.out.println("\n=== MENU NHAN VIEN BAN HANG (" + staff.getFullName() + ") ===");
-            System.out.println("1. Xem danh sach san pham & ton kho");
-            System.out.println("2. Them san pham moi");
-            System.out.println("3. Sua thong tin san pham");
-            System.out.println("4. Xoa san pham");
-            System.out.println("5. Xem tat ca don hang");
-            System.out.println("6. Duyet don hang (Giam ton kho)");
-            System.out.println("7. Huy don hang (Hoan tra ton kho neu da duyet)");
-            System.out.println("8. In hoa don ban hang & luu tru file (.txt)");
-            System.out.println("9. Xem hoa don trong thoi diem tuy chon");
-            System.out.println("10. Xem thong ke, bao cao ban hang");
-            System.out.println("0. Dang xuat");
+            System.out.println("+===================================================================+");
+            System.out.printf("|%-67s|%n", "                 MENU QUAN TRI VIEN / ADMIN SYSTEM                 ");
+            System.out.println("+===================================================================+");
+            System.out.printf("|  [%2d] %-60s|%n", 1, "Xem danh sach san pham & ton kho");
+            System.out.printf("|  [%2d] %-60s|%n", 2, "Them san pham moi");
+            System.out.printf("|  [%2d] %-60s|%n", 3, "Sua thong tin san pham");
+            System.out.printf("|  [%2d] %-60s|%n", 4, "Xoa san pham");
+            System.out.println("|  ---------------------------------------------------------------  |");
+            System.out.printf("|  [%2d] %-60s|%n", 5, "Xem tat ca don hang");
+            System.out.printf("|  [%2d] %-60s|%n", 6, "Duyet don hang (Giam ton kho)");
+            System.out.printf("|  [%2d] %-60s|%n", 7, "Huy don hang (Hoan tra ton kho neu da duyet)");
+            System.out.printf("|  [%2d] %-60s|%n", 8, "In hoa don ban hang & luu tru file (.txt)");
+            System.out.printf("|  [%2d] %-60s|%n", 9, "Xem hoa don trong thoi diem tuy chon");
+            System.out.println("|  ---------------------------------------------------------------  |");
+            System.out.printf("|  [%2d] %-60s|%n", 10, "Xem thong ke, bao cao ban hang");
+            System.out.printf("|  [%2d] %-60s|%n", 0, "Dang xuat");
+            System.out.println("+===================================================================+");
+            System.out.print("Chon chuc nang: ");
 
             String choice = ConsoleHelper.readNonEmptyString("Chon chuc nang: ");
             switch (choice) {
                 case "1":
+                    System.out.println("+------------------------------------------------------------------------------------------+");
+                    System.out.println("|                                    DANH SACH GIAY DEP                                    |");
+                    System.out.println("+------------------------------------------------------------------------------------------+");
                     List<Product> list = productService.getAllProducts();
                     if (list.isEmpty()) System.out.println("Danh sach san pham trong.");
                     else list.forEach(System.out::println);
+                    System.out.println("+------------------------------------------------------------------------------------------+");
                     break;
                 case "2":
                     handleAddProduct();
