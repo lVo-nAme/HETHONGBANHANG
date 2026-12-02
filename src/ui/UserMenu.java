@@ -149,6 +149,7 @@ public class UserMenu {
 
         Order created = orderService.createOrder(customer, cart);
         System.out.println("\nDat hang thanh cong! Don cho nhan vien duyet:");
-        System.out.println(created.formatInvoice());
+        System.out.printf(created.formatInvoice());
+        System.out.println("\\_______________________________ Cam on quy khach da mua sam tai cua hang! ______________________________/");
     }
 }

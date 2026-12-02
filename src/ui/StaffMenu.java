@@ -42,13 +42,13 @@ public class StaffMenu {
             try {
                 switch (choice) {
                     case "1":
-                        System.out.println("+------------------------------------------------------------------------------------------+");
-                        System.out.println("|                                    DANH SACH GIAY DEP                                    |");
-                        System.out.println("+------------------------------------------------------------------------------------------+");
+                        System.out.println("+--------------------------------------------------------------------------------------------+");
+                        System.out.println("|                                    DANH SACH GIAY DEP                                      |");
+                        System.out.println("+--------------------------------------------------------------------------------------------+");
                         List<Product> list = productService.getAllProducts();
                         if (list.isEmpty()) System.out.println("Danh sach san pham trong.");
                         else list.forEach(System.out::println);
-                        System.out.println("+------------------------------------------------------------------------------------------+");
+                        System.out.println("+--------------------------------------------------------------------------------------------+");
                         break;
                     case "2":
                         handleAddProduct();

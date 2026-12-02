@@ -40,18 +40,34 @@ public class Order {
     public void setItems(List<OrderItem> items) { this.items = items; }
 
     public String formatInvoice() {
-        DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        StringBuilder sb = new StringBuilder();
-        sb.append("================================================================================\n");
-        sb.append(String.format("MA DON: %-10s | NGAY: %-12s | TRANG THAI: %s\n",
-                orderId, orderDate.format(fmt), status));
-        sb.append(String.format("KHACH HANG: %s (%s)\n", customerName, customerUsername));
-        sb.append("CHI TIET SAN PHAM:\n");
-        for (OrderItem item : items) {
-            sb.append(item.toString()).append("\n");
-        }
-        sb.append(String.format("TONG CONG: %,15.0f VND\n", totalAmount));
-        sb.append("================================================================================");
-        return sb.toString();
+    DateTimeFormatter fmt = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    StringBuilder sb = new StringBuilder();
+
+    // Tong chieu rong moi dong = 98 ky tu
+    System.out.println("\n");
+    sb.append("+=========================================================================================================+\n");
+    sb.append("|                                              HOA DON BAN HANG                                           |\n");
+    sb.append("+=========================================================================================================+\n");
+
+    // 2 + 12 + 3 + 27 + 3 + 12 + 3 + 31 + 3 = 96 ky tu noi dung + 2 dau '|' = 98
+    sb.append(String.format("|  %-12s: %-27s |  %-12s: %-31s             |\n",
+            "Ma don", orderId, "Ngay lap", orderDate.format(fmt)));
+    sb.append(String.format("|  %-12s: %-27s |  %-12s: %-31s             |\n",
+            "Khach hang", customerName + " (" + customerUsername + ")", "Trang thai", status));
+
+    sb.append("+---------------------------------------------------------------------------------------------------------+\n");
+    sb.append("|  CHI TIET SAN PHAM:                                                                                     |\n");
+    sb.append("|  ~~~~~~~~~~~~~~~~~~                                                                                     |\n");
+    // item.toString() co do dai chuan 92 ky tu -> 2 + 92 + 4 = 98 ky tu
+    for (OrderItem item : items) {
+        sb.append(String.format("|  %-92s  |\n", item.toString()));
+    }
+
+    sb.append("+---------------------------------------------------------------------------------------------------------+\n");
+    // 2 + 27 + 65 + 4 = 98 ky tu
+    sb.append(String.format("|  %-27s     %,65.0f VND  |\n", ">>> TONG CONG THANH TOAN :", totalAmount));
+    sb.append("+=========================================================================================================+\n");
+
+    return sb.toString();
     }
 }

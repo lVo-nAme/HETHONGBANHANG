@@ -39,7 +39,7 @@ public class AdminMenu extends StaffMenu {
                     case "2":
                         List<User> users = authService.getAllUsers();
                         System.out.println("+============================================================================================+");
-                        System.out.println("|                                        DANH SACH TAI KHOAN                                 |");
+                        System.out.println("|                                   DANH SACH TAI KHOAN                                      |");
                         System.out.println("+============================================================================================+");
                         for (User u : users) {
                             System.out.printf("| ID: %-3d | User: %-12s | Ten: %-22s | Role: %-8s | Active: %s |\n",
