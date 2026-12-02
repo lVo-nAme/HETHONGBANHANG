@@ -1,5 +1,6 @@
 package ui;
 
+import java.sql.SQLException;
 import java.util.List;
 import model.Role;
 import model.User;
@@ -30,35 +31,37 @@ public class AdminMenu extends StaffMenu {
             System.out.println("+------------------------------------------------------------------------------------------+");
 
             String choice = ConsoleHelper.readNonEmptyString("Chon chuc nang: ");
-            switch (choice) {
-                case "1":     
-                    super.show(admin);
-                    break;
-                case "2":
-                    List<User> users = authService.getAllUsers();
-                    System.out.println("+============================================================================================+");
-                    System.out.println("|                                        DANH SACH TAI KHOAN                                 |");
-                    System.out.println("+============================================================================================+");
-                    for (User u : users) {
-                        System.out.printf("| ID: %-3d | User: %-12s | Ten: %-22s | Role: %-8s | Active: %s |\n",
-                                u.getId(), u.getUsername(), u.getFullName(), u.getRole(), u.isActive());
-                    }
-                    System.out.println("+============================================================================================+");
-                    break;
-                case "3":
-                    handleUpdateUser();
-                    break;
-                case "0":
-                    return;
-                default:
-                    System.out.println("Lua chon khong hop le!");
-                    
-
+            try {
+                switch (choice) {
+                    case "1":
+                        super.show(admin);
+                        break;
+                    case "2":
+                        List<User> users = authService.getAllUsers();
+                        System.out.println("+============================================================================================+");
+                        System.out.println("|                                        DANH SACH TAI KHOAN                                 |");
+                        System.out.println("+============================================================================================+");
+                        for (User u : users) {
+                            System.out.printf("| ID: %-3d | User: %-12s | Ten: %-22s | Role: %-8s | Active: %s |\n",
+                                    u.getId(), u.getUsername(), u.getFullName(), u.getRole(), u.isActive());
+                        }
+                        System.out.println("+============================================================================================+");
+                        break;
+                    case "3":
+                        handleUpdateUser();
+                        break;
+                    case "0":
+                        return;
+                    default:
+                        System.out.println("Lua chon khong hop le!");
+                }
+            } catch (SQLException e) {
+                System.out.println("Loi CSDL: " + e.getMessage());
             }
         }
     }
 
-    private void handleUpdateUser() {
+    private void handleUpdateUser() throws SQLException {
         String username = ConsoleHelper.readCode("Nhap username can cap nhat: ");
         System.out.println("Chon Role: 1. CUSTOMER | 2. STAFF | 3. ADMIN");
         String rChoice = ConsoleHelper.readNonEmptyString("Chon (1/2/3): ");

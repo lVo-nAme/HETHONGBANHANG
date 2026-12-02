@@ -1,5 +1,6 @@
 package ui;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import model.Order;
@@ -33,37 +34,40 @@ public class UserMenu {
             System.out.println("|  ---------------------------------------------------------------  |");
             System.out.println("|  [ 0] Dang xuat                                                   |");
             System.out.println("+===================================================================+");
-            System.out.print("Chon chuc nang: ");
 
             String choice = ConsoleHelper.readNonEmptyString("Chon chuc nang: ");
-            switch (choice) {
-                case "1":
-                    printProducts(productService.getAllProducts());
-                    break;
-                case "2":
-                    String kw = ConsoleHelper.readNonEmptyString("Nhap tu khoa tim kiem (ma, ten, hang): ");
-                    printProducts(productService.searchProducts(kw));
-                    break;
-                case "3":
-                    handleFilterProducts();
-                    break;
-                case "4":
-                    handleCreateOrder(customer);
-                    break;
-                case "5":
-                    List<Order> myOrders = orderService.getOrdersByCustomer(customer.getId());
-                    if (myOrders.isEmpty()) System.out.println("Ban chua co don hang nao.");
-                    else myOrders.forEach(o -> System.out.println(o.formatInvoice()));
-                    break;
-                case "0":
-                    return;
-                default:
-                    System.out.println("Lua chon khong hop le!");
+            try {
+                switch (choice) {
+                    case "1":
+                        printProducts(productService.getAllProducts());
+                        break;
+                    case "2":
+                        String kw = ConsoleHelper.readNonEmptyString("Nhap tu khoa tim kiem (ma, ten, hang): ");
+                        printProducts(productService.searchProducts(kw));
+                        break;
+                    case "3":
+                        handleFilterProducts();
+                        break;
+                    case "4":
+                        handleCreateOrder(customer);
+                        break;
+                    case "5":
+                        List<Order> myOrders = orderService.getOrdersByCustomer(customer.getId());
+                        if (myOrders.isEmpty()) System.out.println("Ban chua co don hang nao.");
+                        else myOrders.forEach(o -> System.out.println(o.formatInvoice()));
+                        break;
+                    case "0":
+                        return;
+                    default:
+                        System.out.println("Lua chon khong hop le!");
+                }
+            } catch (SQLException e) {
+                System.out.println("Loi CSDL: " + e.getMessage());
             }
         }
     }
 
-    private void handleFilterProducts() {
+    private void handleFilterProducts() throws SQLException {
         String nameKw = ConsoleHelper.readOptionalString("Ten san pham (bo trong neu loc tat ca ten): ");
         double minP = ConsoleHelper.readFilterPrice("Gia thap nhat (VND): ");
         double maxP;
@@ -92,7 +96,7 @@ public class UserMenu {
         System.out.println("+------------------------------------------------------------------------------------------+");
     }
 
-    private void handleCreateOrder(User customer) {
+    private void handleCreateOrder(User customer) throws SQLException {
         printProducts(productService.getAllProducts());
         List<OrderItem> cart = new ArrayList<>();
 
@@ -116,7 +120,6 @@ public class UserMenu {
                 continue;
             }
 
-            // Neu da co san pham nay trong gio thi cong don so luong, kiem tra tong khong vuot ton kho
             OrderItem existingItem = null;
             for (OrderItem item : cart) {
                 if (item.getProductId().equalsIgnoreCase(p.getId())) {

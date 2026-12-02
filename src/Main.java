@@ -12,7 +12,7 @@ public class Main {
     public static void main(String[] args) {
         AuthService authService = new AuthService();
         ProductService productService = new ProductService();
-        OrderService orderService = new OrderService(productService);
+        OrderService orderService = new OrderService();
 
         AuthMenu authMenu = new AuthMenu(authService);
         UserMenu userMenu = new UserMenu(productService, orderService);

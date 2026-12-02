@@ -1,10 +1,12 @@
 package service;
 
+import dao.OrderDAO;
+import dao.ProductDAO;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 import model.Order;
 import model.OrderItem;
@@ -12,107 +14,73 @@ import model.Product;
 import model.User;
 
 public class OrderService {
-    private List<Order> orders;
-    private ProductService productService;
-    private int orderCounter = 1;
+    private OrderDAO orderDAO;
+    private ProductDAO productDAO;
 
-    public OrderService(ProductService productService) {
-        this.orders = new ArrayList<>();
-        this.productService = productService;
+    public OrderService() {
+        this.orderDAO = new OrderDAO();
+        this.productDAO = new ProductDAO();
     }
 
-    public Order createOrder(User customer, List<OrderItem> items) {
+    public Order createOrder(User customer, List<OrderItem> items) throws SQLException {
         double total = 0;
         for (OrderItem item : items) {
             total += item.getSubTotal();
         }
-        String orderId = String.format("HD%03d", orderCounter++);
+        String orderId = orderDAO.generateNextOrderId();
         Order order = new Order(orderId, customer.getId(), customer.getUsername(),
                 customer.getFullName(), LocalDate.now(), "CHO_DUYET", total);
         order.setItems(items);
-        orders.add(order);
+        orderDAO.createOrderWithItems(order);
         return order;
     }
 
-    public List<Order> getAllOrders() {
-        return orders;
+    public List<Order> getAllOrders() throws SQLException {
+        return orderDAO.findAll();
     }
 
-    public List<Order> getOrdersByCustomer(int customerId) {
-        List<Order> result = new ArrayList<>();
-        for (Order o : orders) {
-            if (o.getCustomerId() == customerId) {
-                result.add(o);
-            }
-        }
-        return result;
+    public List<Order> getOrdersByCustomer(int customerId) throws SQLException {
+        return orderDAO.findByCustomerId(customerId);
     }
 
-    public List<Order> getOrdersByDateRange(LocalDate fromDate, LocalDate toDate) {
-        List<Order> result = new ArrayList<>();
-        for (Order o : orders) {
-            if (!o.getOrderDate().isBefore(fromDate) && !o.getOrderDate().isAfter(toDate)) {
-                result.add(o);
-            }
-        }
-        return result;
+    public List<Order> getOrdersByDateRange(LocalDate fromDate, LocalDate toDate) throws SQLException {
+        return orderDAO.findByDateRange(fromDate, toDate);
     }
 
-    public Order findById(String orderId) {
-        for (Order o : orders) {
-            if (o.getOrderId().equalsIgnoreCase(orderId)) {
-                return o;
-            }
-        }
-        return null;
-    }
-
-    // Khi duyet don hang: so san pham trong kho GIAM DI
-    public String approveOrder(String orderId) {
-        Order order = findById(orderId);
+    public String approveOrder(String orderId) throws SQLException {
+        Order order = orderDAO.findById(orderId);
         if (order == null) return "Khong tim thay don hang!";
         if ("DA_DUYET".equals(order.getStatus())) return "Don hang da duoc duyet truoc do!";
         if ("DA_HUY".equals(order.getStatus())) return "Don hang da huy, khong the duyet!";
 
         for (OrderItem item : order.getItems()) {
-            Product p = productService.getProductById(item.getProductId());
+            Product p = productDAO.findById(item.getProductId());
             if (p == null || p.getStockQuantity() < item.getBuyQuantity()) {
                 int avail = (p == null) ? 0 : p.getStockQuantity();
                 return "Khong du ton kho cho san pham " + item.getProductName() + " (Con: " + avail + ")";
             }
         }
 
-        for (OrderItem item : order.getItems()) {
-            Product p = productService.getProductById(item.getProductId());
-            p.setStockQuantity(p.getStockQuantity() - item.getBuyQuantity());
-        }
-        order.setStatus("DA_DUYET");
+        orderDAO.updateStatusWithStock(orderId, "DA_DUYET", -1, productDAO);
         return "Duyet don " + orderId + " thanh cong! Da tru ton kho.";
     }
 
-    // Khi huy don hang: neu don da duyet, so san pham se duoc TRA LAI kho
-    public String cancelOrder(String orderId) {
-        Order order = findById(orderId);
+    public String cancelOrder(String orderId) throws SQLException {
+        Order order = orderDAO.findById(orderId);
         if (order == null) return "Khong tim thay don hang!";
         if ("DA_HUY".equals(order.getStatus())) return "Don hang da bi huy truoc do!";
 
-        if ("DA_DUYET".equals(order.getStatus())) {
-            for (OrderItem item : order.getItems()) {
-                Product p = productService.getProductById(item.getProductId());
-                if (p != null) {
-                    p.setStockQuantity(p.getStockQuantity() + item.getBuyQuantity());
-                }
-            }
-            order.setStatus("DA_HUY");
+        int stockDir = "DA_DUYET".equals(order.getStatus()) ? 1 : 0;
+        orderDAO.updateStatusWithStock(orderId, "DA_HUY", stockDir, productDAO);
+
+        if (stockDir == 1) {
             return "Huy don " + orderId + " thanh cong! Da hoan tra so luong san pham ve kho.";
         }
-
-        order.setStatus("DA_HUY");
         return "Huy don " + orderId + " thanh cong!";
     }
 
-    public String printAndSaveInvoice(String orderId) {
-        Order order = findById(orderId);
+    public String printAndSaveInvoice(String orderId) throws SQLException {
+        Order order = orderDAO.findById(orderId);
         if (order == null) return "Khong tim thay don hang!";
 
         String content = order.formatInvoice();
@@ -128,11 +96,12 @@ public class OrderService {
         }
     }
 
-    public void printSalesStatistics() {
+    public void printSalesStatistics() throws SQLException {
+        List<Order> all = orderDAO.findAll();
         int approved = 0, pending = 0, canceled = 0, totalShoesSold = 0;
         double revenue = 0;
 
-        for (Order o : orders) {
+        for (Order o : all) {
             switch (o.getStatus()) {
                 case "DA_DUYET":
                     approved++;
@@ -151,7 +120,7 @@ public class OrderService {
         }
 
         System.out.println("\n================ BAO CAO THONG KE BAN HANG ================");
-        System.out.println("Tong so don hang      : " + orders.size());
+        System.out.println("Tong so don hang      : " + all.size());
         System.out.println(" - Don DA DUYET       : " + approved);
         System.out.println(" - Don CHO DUYET      : " + pending);
         System.out.println(" - Don DA HUY         : " + canceled);

@@ -1,5 +1,7 @@
+target/
 bin/
+.settings/
+.classpath
+.project
 *.class
-*.log
 HoaDon_*.txt
-.DS_Store

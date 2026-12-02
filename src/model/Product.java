@@ -37,7 +37,7 @@ public class Product {
 
     @Override
     public String toString() {
-        return String.format("| %-6s | %-24s | %-12s | Size:%-2d | %,12.0f VND | Ton:%-4d |",
-            id, name, brand, size, price, stockQuantity);
+        return String.format("| %-6s | %-24s | %-12s | Size: %-2d | %,12.0f VND | Ton: %-4d |",
+                id, name, brand, size, price, stockQuantity);
     }
 }

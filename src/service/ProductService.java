@@ -1,90 +1,48 @@
 package service;
 
-import java.util.ArrayList;
+import dao.ProductDAO;
+import java.sql.SQLException;
 import java.util.List;
 import model.Product;
 
 public class ProductService {
-    private List<Product> products;
+    private ProductDAO productDAO;
 
     public ProductService() {
-        this.products = new ArrayList<>();
-        seedProducts();
+        this.productDAO = new ProductDAO();
     }
 
-    private void seedProducts() {
-        products.add(new Product("G01", "Nike Air Force 1", "Nike", 41, 2500000, 15));
-        products.add(new Product("G02", "Adidas Ultraboost", "Adidas", 42, 3200000, 10));
-        products.add(new Product("G03", "Biti's Hunter X", "Biti's", 40, 950000, 25));
-        products.add(new Product("G04", "Dep Crocs Classic", "Crocs", 39, 1100000, 20));
-        products.add(new Product("G05", "Converse Chuck 70", "Converse", 41, 1650000, 12));
+    public List<Product> getAllProducts() throws SQLException {
+        return productDAO.findAll();
     }
 
-    public List<Product> getAllProducts() {
-        return products;
+    public Product getProductById(String id) throws SQLException {
+        return productDAO.findById(id);
     }
 
-    public Product getProductById(String id) {
-        for (Product p : products) {
-            if (p.getId().equalsIgnoreCase(id)) {
-                return p;
-            }
-        }
-        return null;
+    public List<Product> searchProducts(String keyword) throws SQLException {
+        return productDAO.search(keyword);
     }
 
-    public List<Product> searchProducts(String keyword) {
-        List<Product> result = new ArrayList<>();
-        String kw = keyword.toLowerCase();
-        for (Product p : products) {
-            if (p.getId().toLowerCase().contains(kw) ||
-                p.getName().toLowerCase().contains(kw) ||
-                p.getBrand().toLowerCase().contains(kw)) {
-                result.add(p);
-            }
-        }
-        return result;
+    public List<Product> filterProducts(String nameKeyword, double minPrice, double maxPrice) throws SQLException {
+        return productDAO.filter(nameKeyword, minPrice, maxPrice);
     }
 
-    public List<Product> filterProducts(String nameKeyword, double minPrice, double maxPrice) {
-        List<Product> result = new ArrayList<>();
-        String kw = nameKeyword.toLowerCase();
-        for (Product p : products) {
-            boolean matchName = kw.isEmpty() || p.getName().toLowerCase().contains(kw);
-            boolean matchPrice = p.getPrice() >= minPrice && p.getPrice() <= maxPrice;
-            if (matchName && matchPrice) {
-                result.add(p);
-            }
-        }
-        return result;
-    }
-
-    public boolean addProduct(Product product) {
-        if (getProductById(product.getId()) != null) {
+    public boolean addProduct(Product product) throws SQLException {
+        if (productDAO.findById(product.getId()) != null) {
             return false;
         }
-        products.add(product);
-        return true;
+        return productDAO.insert(product);
     }
 
-    public boolean updateProduct(Product updated) {
-        Product existing = getProductById(updated.getId());
-        if (existing == null) {
+    public boolean updateProduct(Product updated) throws SQLException {
+        if (productDAO.findById(updated.getId()) == null) {
             return false;
         }
-        existing.setName(updated.getName());
-        existing.setBrand(updated.getBrand());
-        existing.setSize(updated.getSize());
-        existing.setPrice(updated.getPrice());
-        existing.setStockQuantity(updated.getStockQuantity());
-        return true;
+        return productDAO.update(updated);
     }
 
-    public boolean deleteProduct(String id) {
-        Product existing = getProductById(id);
-        if (existing == null) {
-            return false;
-        }
-        return products.remove(existing);
+    public boolean deleteProduct(String id) throws SQLException {
+        return productDAO.delete(id);
     }
 }

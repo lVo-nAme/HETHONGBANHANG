@@ -1,63 +1,43 @@
 package service;
 
-import java.util.ArrayList;
+import dao.UserDAO;
+import java.sql.SQLException;
 import java.util.List;
 import model.Role;
 import model.User;
 
 public class AuthService {
-    private List<User> users;
-    private int nextUserId = 1;
+    private UserDAO userDAO;
 
     public AuthService() {
-        this.users = new ArrayList<>();
-        seedUsers();
+        this.userDAO = new UserDAO();
     }
 
-    private void seedUsers() {
-        users.add(new User(nextUserId++, "admin", "123456", "Quan Tri Vien", Role.ADMIN, true));
-        users.add(new User(nextUserId++, "staff1", "123456", "Nhan Vien Ban Hang", Role.STAFF, true));
-        users.add(new User(nextUserId++, "khach1", "123456", "Nguyen Van A", Role.CUSTOMER, true));
+    public boolean isUsernameTaken(String username) throws SQLException {
+        return userDAO.findByUsername(username) != null;
     }
 
-    public boolean isUsernameTaken(String username) {
-        for (User u : users) {
-            if (u.getUsername().equalsIgnoreCase(username)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public User login(String username, String password) {
-        for (User u : users) {
-            if (u.getUsername().equals(username) && u.getPassword().equals(password) && u.isActive()) {
-                return u;
-            }
+    public User login(String username, String password) throws SQLException {
+        User u = userDAO.findByUsername(username);
+        if (u != null && u.getPassword().equals(password) && u.isActive()) {
+            return u;
         }
         return null;
     }
 
-    public boolean registerCustomer(String username, String password, String fullName) {
+    public boolean registerCustomer(String username, String password, String fullName) throws SQLException {
         if (isUsernameTaken(username)) {
             return false;
         }
-        users.add(new User(nextUserId++, username, password, fullName, Role.CUSTOMER, true));
-        return true;
+        User newUser = new User(0, username, password, fullName, Role.CUSTOMER, true);
+        return userDAO.insert(newUser);
     }
 
-    public List<User> getAllUsers() {
-        return users;
+    public List<User> getAllUsers() throws SQLException {
+        return userDAO.findAll();
     }
 
-    public boolean updateUserRoleAndStatus(String username, Role role, boolean active) {
-        for (User u : users) {
-            if (u.getUsername().equalsIgnoreCase(username)) {
-                u.setRole(role);
-                u.setActive(active);
-                return true;
-            }
-        }
-        return false;
+    public boolean updateUserRoleAndStatus(String username, Role role, boolean active) throws SQLException {
+        return userDAO.updateRoleAndStatus(username, role, active);
     }
 }
